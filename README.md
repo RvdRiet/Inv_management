@@ -1,6 +1,6 @@
-# IT Inventory Management (Localhost)
+# IT Inventory Management
 
-Excel-like inventory management app for IT hardware, running locally on your machine.
+Excel-like inventory management app for IT hardware. Run locally with SQLite, or deploy to **Vercel** with **PostgreSQL** for a hosted URL.
 
 ## What it includes
 
@@ -13,14 +13,31 @@ Excel-like inventory management app for IT hardware, running locally on your mac
 - Low-stock monitoring and reorder report
 - Dashboard KPIs (checked out units, low stock count, movement count)
 - CSV export and CSV import (bulk create/update by `asset_tag`)
-- SQLite storage (single local file, no cloud dependency)
+- **Local:** SQLite (single file, `inventory.sqlite`)
+- **Vercel:** PostgreSQL via `DATABASE_URL` (persistent; required for serverless)
 
 ## Tech stack
 
 - Python + Flask
 - SQLAlchemy ORM
-- SQLite DB (`inventory.sqlite`)
+- SQLite (local) or PostgreSQL (Vercel / production)
 - HTMX + Bootstrap UI
+
+## Deploy on Vercel
+
+Serverless functions do **not** keep a writable SQLite file between requests, so production uses **PostgreSQL** when `DATABASE_URL` (or `POSTGRES_URL`) is set.
+
+1. Push this repo to GitHub (already at [RvdRiet/Inv_management](https://github.com/RvdRiet/Inv_management)).
+2. In [Vercel](https://vercel.com), **Add New Project** → import that repository.
+3. Add a **Postgres** database (Vercel Marketplace: **Neon**, **Supabase**, or **Vercel Postgres**). Copy the connection string.
+4. In the Vercel project → **Settings → Environment Variables**, set:
+   - `DATABASE_URL` = your Postgres URL (often provided automatically if you link the DB to the project)
+   - `SECRET_KEY` = a long random string (for Flask sessions)
+5. Deploy. Vercel will use `api/index.py` and `vercel.json` to route all traffic to the Flask app.
+
+After deploy, open your production URL. Tables are created on first request (`create_all`).
+
+**Local dev unchanged:** run `python app.py` without `DATABASE_URL` to keep using SQLite.
 
 ## Setup (Windows PowerShell)
 

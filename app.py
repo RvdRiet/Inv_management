@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Literal
 
 from flask import Flask, abort, redirect, render_template, request, url_for
@@ -26,6 +26,27 @@ def utcnow() -> datetime:
 
 class Base(DeclarativeBase):
     pass
+
+
+def _normalize_postgres_url(url: str) -> str:
+    u = url.strip()
+    if u.startswith("postgres://"):
+        u = "postgresql+psycopg2://" + u[len("postgres://") :]
+    elif u.startswith("postgresql://") and not u.startswith("postgresql+psycopg2://"):
+        u = "postgresql+psycopg2://" + u[len("postgresql://") :]
+    return u
+
+
+def _engine_for_app(app: Flask):
+    raw = (
+        os.environ.get("DATABASE_URL")
+        or os.environ.get("POSTGRES_URL")
+        or os.environ.get("POSTGRES_PRISMA_URL")
+    )
+    if raw:
+        return create_engine(_normalize_postgres_url(raw), future=True, pool_pre_ping=True)
+    db_path = os.environ.get("INVENTORY_DB", os.path.join(app.root_path, "inventory.sqlite"))
+    return create_engine(f"sqlite:///{db_path}", future=True)
 
 
 class Item(Base):
@@ -102,8 +123,7 @@ def create_app() -> Flask:
     app = Flask(__name__)
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-secret-change-me")
 
-    db_path = os.environ.get("INVENTORY_DB", os.path.join(app.root_path, "inventory.sqlite"))
-    engine = create_engine(f"sqlite:///{db_path}", future=True)
+    engine = _engine_for_app(app)
 
     Base.metadata.create_all(engine)
 
@@ -122,11 +142,10 @@ def create_app() -> Flask:
                 s.scalar(select(func.count(Item.id)).where(Item.status == "active")) or 0
             )
             people_count = int(s.scalar(select(func.count(Person.id)).where(Person.active == 1)) or 0)
+            cutoff = datetime.now(timezone.utc) - timedelta(days=30)
             tx_last_30 = int(
                 s.scalar(
-                    select(func.count(Transaction.id)).where(
-                        Transaction.occurred_at >= func.datetime("now", "-30 day")
-                    )
+                    select(func.count(Transaction.id)).where(Transaction.occurred_at >= cutoff)
                 )
                 or 0
             )
