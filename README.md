@@ -1,6 +1,6 @@
 # IT Inventory Management
 
-Excel-like inventory management app for IT hardware. Run locally with SQLite, or deploy to **Vercel** with **PostgreSQL** for a hosted URL.
+Excel-like inventory management app for IT hardware. Uses **embedded SQLite** by default (no separate database server). Deploy to **Vercel** without Postgres if you prefer; optional **PostgreSQL** is supported when you add `DATABASE_URL` later.
 
 ## What it includes
 
@@ -13,31 +13,30 @@ Excel-like inventory management app for IT hardware. Run locally with SQLite, or
 - Low-stock monitoring and reorder report
 - Dashboard KPIs (checked out units, low stock count, movement count)
 - CSV export and CSV import (bulk create/update by `asset_tag`)
-- **Local:** SQLite (single file, `inventory.sqlite`)
-- **Vercel:** PostgreSQL via `DATABASE_URL` (persistent; required for serverless)
+- **Local:** SQLite file `inventory.sqlite` next to the app
+- **Vercel (no Postgres):** SQLite in `/tmp/inventory.sqlite` — fine for a few users; data survives normal use but can reset on redeploys or if Vercel moves your function between instances (serverless limitation)
+- **Vercel (optional):** set `DATABASE_URL` to Postgres for fully durable storage
 
 ## Tech stack
 
 - Python + Flask
 - SQLAlchemy ORM
-- SQLite (local) or PostgreSQL (Vercel / production)
+- SQLite embedded by default; optional PostgreSQL via `DATABASE_URL`
 - HTMX + Bootstrap UI
 
 ## Deploy on Vercel
 
-Serverless functions do **not** keep a writable SQLite file between requests, so production uses **PostgreSQL** when `DATABASE_URL` (or `POSTGRES_URL`) is set.
+**Without Postgres (embedded SQLite only):**
 
-1. Push this repo to GitHub (already at [RvdRiet/Inv_management](https://github.com/RvdRiet/Inv_management)).
-2. In [Vercel](https://vercel.com), **Add New Project** → import that repository.
-3. Add a **Postgres** database (Vercel Marketplace: **Neon**, **Supabase**, or **Vercel Postgres**). Copy the connection string.
-4. In the Vercel project → **Settings → Environment Variables**, set:
-   - `DATABASE_URL` = your Postgres URL (often provided automatically if you link the DB to the project)
-   - `SECRET_KEY` = a long random string (for Flask sessions)
-5. Deploy. Vercel will use `api/index.py` and `vercel.json` to route all traffic to the Flask app.
+1. Import the repo in [Vercel](https://vercel.com) (root `./`).
+2. Set **`SECRET_KEY`** to a long random string (Environment Variables).
+3. Deploy. Do **not** set `DATABASE_URL` — the app uses SQLite under `/tmp` on Vercel.
 
-After deploy, open your production URL. Tables are created on first request (`create_all`).
+**With Postgres later (recommended if you outgrow embedded mode):**
 
-**Local dev unchanged:** run `python app.py` without `DATABASE_URL` to keep using SQLite.
+- Add `DATABASE_URL` (or `POSTGRES_URL`) from Neon, Supabase, or Vercel Postgres. Tables are created on first request.
+
+**Local dev:** run `python app.py` without `DATABASE_URL` — uses `inventory.sqlite` in the project folder.
 
 ## Setup (Windows PowerShell)
 

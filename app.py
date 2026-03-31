@@ -45,7 +45,13 @@ def _engine_for_app(app: Flask):
     )
     if raw:
         return create_engine(_normalize_postgres_url(raw), future=True, pool_pre_ping=True)
-    db_path = os.environ.get("INVENTORY_DB", os.path.join(app.root_path, "inventory.sqlite"))
+    # Vercel serverless filesystem is read-only except /tmp.
+    default_sqlite = (
+        "/tmp/inventory.sqlite"
+        if os.environ.get("VERCEL") == "1"
+        else os.path.join(app.root_path, "inventory.sqlite")
+    )
+    db_path = os.environ.get("INVENTORY_DB", default_sqlite)
     return create_engine(f"sqlite:///{db_path}", future=True)
 
 
