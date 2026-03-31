@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-12">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div>
+        <h3 class="mb-1">Dashboard</h3>
+        <div class="text-muted">Operational snapshot for your IT hardware inventory.</div>
+      </div>
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" href="{{ url_for('items') }}"><i class="bi bi-grid-3x3-gap me-1"></i>Open Items</a>
+        <a class="btn btn-outline-secondary" href="{{ url_for('reorder') }}"><i class="bi bi-exclamation-triangle me-1"></i>Reorder</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card"><div class="card-body">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-muted">Total Items</div>
+          <div class="display-6">{{ total_items }}</div>
+        </div>
+        <i class="bi bi-box-seam fs-2 text-primary"></i>
+      </div>
+    </div></div>
+  </div>
+  <div class="col-md-3">
+    <div class="card"><div class="card-body">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-muted">Active Items</div>
+          <div class="display-6">{{ active_items }}</div>
+        </div>
+        <i class="bi bi-check2-circle fs-2 text-success"></i>
+      </div>
+    </div></div>
+  </div>
+  <div class="col-md-3">
+    <div class="card"><div class="card-body">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-muted">Active People</div>
+          <div class="display-6">{{ people_count }}</div>
+        </div>
+        <i class="bi bi-people fs-2 text-info"></i>
+      </div>
+    </div></div>
+  </div>
+  <div class="col-md-3">
+    <div class="card"><div class="card-body">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-muted">Movements (30 days)</div>
+          <div class="display-6">{{ tx_last_30 }}</div>
+        </div>
+        <i class="bi bi-arrow-left-right fs-2 text-secondary"></i>
+      </div>
+    </div></div>
+  </div>
+  <div class="col-md-6">
+    <div class="card"><div class="card-body">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-muted">Low Stock Items</div>
+          <div class="display-6 text-warning">{{ low_stock_count }}</div>
+        </div>
+        <i class="bi bi-exclamation-triangle fs-2 text-warning"></i>
+      </div>
+    </div></div>
+  </div>
+  <div class="col-md-6">
+    <div class="card"><div class="card-body">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-muted">Units Currently Checked Out</div>
+          <div class="display-6 text-primary">{{ checked_out_total }}</div>
+        </div>
+        <i class="bi bi-person-check fs-2 text-primary"></i>
+      </div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
+

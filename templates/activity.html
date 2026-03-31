@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-12">
+    <h3 class="mb-0">Activity</h3>
+    <div class="text-muted">Latest 250 actions (checkout/return/adjust). This is your audit trail.</div>
+  </div>
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm table-hover table-striped align-middle">
+            <thead class="table-dark">
+              <tr>
+                <th style="min-width: 12rem">Time (UTC)</th>
+                <th style="min-width: 7rem">Action</th>
+                <th style="min-width: 4rem">Qty</th>
+                <th style="min-width: 18rem">Item</th>
+                <th style="min-width: 14rem">Person</th>
+                <th style="min-width: 20rem">Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for tx, item, person in txs %}
+              <tr>
+                <td class="mono">{{ tx.occurred_at.strftime("%Y-%m-%d %H:%M:%S") }}</td>
+                <td>{{ tx.action }}</td>
+                <td>{{ tx.qty }}</td>
+                <td>
+                  <div><strong>{{ item.name }}</strong></div>
+                  <div class="text-muted mono">
+                    {% if item.asset_tag %}{{ item.asset_tag }}{% endif %}
+                    {% if item.serial_number %}{% if item.asset_tag %} · {% endif %}{{ item.serial_number }}{% endif %}
+                  </div>
+                </td>
+                <td>{{ person.full_name if person else "—" }}</td>
+                <td>{{ tx.note or "" }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

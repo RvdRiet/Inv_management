@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-12">
+    <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+      <div>
+        <h3 class="mb-1">People</h3>
+        <div class="text-muted">Add staff/customers/vendors you assign items to.</div>
+      </div>
+      <form class="d-flex gap-2" method="get" action="{{ url_for('people') }}">
+        <input class="form-control" name="q" value="{{ q }}" placeholder="Search people…" />
+        <button class="btn btn-primary">Search</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-person-plus me-2"></i>Add person</div>
+      <div class="card-body">
+        <form
+          class="row g-2"
+          hx-post="{{ url_for('api_people_create') }}"
+          hx-target="#people-tbody"
+          hx-swap="afterbegin"
+          hx-on::after-request="if(event.detail.successful){ this.reset(); }"
+        >
+          <div class="col-md-4">
+            <input class="form-control" name="full_name" placeholder="Full name *" required />
+          </div>
+          <div class="col-md-3">
+            <input class="form-control" name="email" placeholder="Email" />
+          </div>
+          <div class="col-md-3">
+            <input class="form-control" name="team" placeholder="Team / Company" />
+          </div>
+          <div class="col-md-2 d-grid">
+            <button class="btn btn-success"><i class="bi bi-plus-lg me-1"></i>Add</button>
+          </div>
+          <div class="col-12">
+            <input class="form-control" name="notes" placeholder="Notes" />
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm table-hover table-striped align-middle table-spreadsheet">
+            <thead class="table-dark">
+              <tr>
+                <th style="min-width: 14rem">Full name</th>
+                <th style="min-width: 14rem">Email</th>
+                <th style="min-width: 10rem">Team / Company</th>
+                <th style="min-width: 20rem">Notes</th>
+                <th style="min-width: 6rem">Active</th>
+                <th style="width: 1%"></th>
+              </tr>
+            </thead>
+            <tbody id="people-tbody">
+              {% for person in people %}
+                {% include "partials/person_row.html" %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-12">
+    <h3 class="mb-0">Assignments</h3>
+    <div class="text-muted">Snapshot of who currently holds what (based on checkout/return logs).</div>
+  </div>
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm table-hover table-striped align-middle">
+            <thead class="table-dark">
+              <tr>
+                <th style="min-width: 14rem">Person</th>
+                <th style="min-width: 18rem">Item</th>
+                <th style="min-width: 8rem">Asset tag</th>
+                <th style="min-width: 12rem">Serial</th>
+                <th style="min-width: 5rem">Qty</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if rows|length == 0 %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No active assignments yet.</td></tr>
+              {% endif %}
+              {% for r in rows %}
+              <tr>
+                <td>{{ r.full_name }}</td>
+                <td>{{ r.item_name }}</td>
+                <td class="mono">{{ r.asset_tag or "" }}</td>
+                <td class="mono">{{ r.serial_number or "" }}</td>
+                <td><strong>{{ r.qty_held }}</strong></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

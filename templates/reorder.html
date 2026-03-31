@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 d-flex justify-content-between align-items-center">
+    <div>
+      <h3 class="mb-0">Reorder Report</h3>
+      <div class="text-muted">Items at or below minimum stock threshold.</div>
+    </div>
+    <a class="btn btn-outline-secondary" href="{{ url_for('export_items_csv') }}"><i class="bi bi-download me-1"></i>Export Items CSV</a>
+  </div>
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm table-hover table-striped align-middle">
+            <thead class="table-dark">
+              <tr>
+                <th>Item</th>
+                <th>Asset Tag</th>
+                <th>Location</th>
+                <th>On Hand</th>
+                <th>Checked Out</th>
+                <th>Available</th>
+                <th>Min Stock</th>
+                <th>Shortage</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if rows|length == 0 %}
+                <tr><td class="text-center text-muted py-4" colspan="8">No low stock items.</td></tr>
+              {% endif %}
+              {% for r in rows %}
+                <tr>
+                  <td>{{ r.name }}</td>
+                  <td class="mono">{{ r.asset_tag or "" }}</td>
+                  <td>{{ r.location or "" }}</td>
+                  <td>{{ r.on_hand }}</td>
+                  <td>{{ r.checked_out }}</td>
+                  <td><strong>{{ r.available }}</strong></td>
+                  <td>{{ r.min_stock }}</td>
+                  <td class="text-danger"><strong>{{ (r.min_stock - r.available) if r.min_stock > r.available else 0 }}</strong></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

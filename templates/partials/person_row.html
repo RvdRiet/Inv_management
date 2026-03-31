@@ -1,0 +1,71 @@
+<tr id="person-{{ person.id }}">
+  <td>
+    <input
+      name="value"
+      value="{{ person.full_name }}"
+      hx-put="{{ url_for('api_people_update', person_id=person.id) }}"
+      hx-vals='{"field":"full_name"}'
+      hx-trigger="change"
+      hx-target="#person-{{ person.id }}"
+      hx-swap="outerHTML"
+    />
+  </td>
+  <td>
+    <input
+      name="value"
+      value="{{ person.email or '' }}"
+      hx-put="{{ url_for('api_people_update', person_id=person.id) }}"
+      hx-vals='{"field":"email"}'
+      hx-trigger="change"
+      hx-target="#person-{{ person.id }}"
+      hx-swap="outerHTML"
+    />
+  </td>
+  <td>
+    <input
+      name="value"
+      value="{{ person.team or '' }}"
+      hx-put="{{ url_for('api_people_update', person_id=person.id) }}"
+      hx-vals='{"field":"team"}'
+      hx-trigger="change"
+      hx-target="#person-{{ person.id }}"
+      hx-swap="outerHTML"
+    />
+  </td>
+  <td>
+    <input
+      name="value"
+      value="{{ person.notes or '' }}"
+      hx-put="{{ url_for('api_people_update', person_id=person.id) }}"
+      hx-vals='{"field":"notes"}'
+      hx-trigger="change"
+      hx-target="#person-{{ person.id }}"
+      hx-swap="outerHTML"
+    />
+  </td>
+  <td>
+    <select
+      name="value"
+      hx-put="{{ url_for('api_people_update', person_id=person.id) }}"
+      hx-vals='{"field":"active"}'
+      hx-trigger="change"
+      hx-target="#person-{{ person.id }}"
+      hx-swap="outerHTML"
+    >
+      <option value="1" {% if person.active==1 %}selected{% endif %}>yes</option>
+      <option value="0" {% if person.active!=1 %}selected{% endif %}>no</option>
+    </select>
+  </td>
+  <td class="text-end">
+    <button
+      class="btn btn-sm btn-outline-danger"
+      hx-delete="{{ url_for('api_people_delete', person_id=person.id) }}"
+      hx-target="#person-{{ person.id }}"
+      hx-swap="outerHTML"
+      hx-confirm="Delete this person?"
+    >
+      Delete
+    </button>
+  </td>
+</tr>
+

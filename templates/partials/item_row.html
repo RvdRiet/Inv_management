@@ -1,0 +1,192 @@
+{% set low = low_stock if low_stock is defined else is_low %}
+<tr id="item-{{ item.id }}" class="{% if low %}row-low-stock{% endif %}">
+  <td>
+    <input
+      name="value"
+      value="{{ item.name }}"
+      hx-put="{{ url_for('api_items_update', item_id=item.id) }}"
+      hx-vals='{"field":"name"}'
+      hx-trigger="change"
+      hx-target="#item-{{ item.id }}"
+      hx-swap="outerHTML"
+    />
+  </td>
+  <td class="mono">
+    <input
+      name="value"
+      value="{{ item.asset_tag or '' }}"
+      hx-put="{{ url_for('api_items_update', item_id=item.id) }}"
+      hx-vals='{"field":"asset_tag"}'
+      hx-trigger="change"
+      hx-target="#item-{{ item.id }}"
+      hx-swap="outerHTML"
+    />
+  </td>
+  <td>
+    <input
+      name="value"
+      value="{{ item.category or '' }}"
+      hx-put="{{ url_for('api_items_update', item_id=item.id) }}"
+      hx-vals='{"field":"category"}'
+      hx-trigger="change"
+      hx-target="#item-{{ item.id }}"
+      hx-swap="outerHTML"
+    />
+  </td>
+  <td>
+    <input
+      name="value"
+      value="{{ item.manufacturer or '' }}"
+      hx-put="{{ url_for('api_items_update', item_id=item.id) }}"
+      hx-vals='{"field":"manufacturer"}'
+      hx-trigger="change"
+      hx-target="#item-{{ item.id }}"
+      hx-swap="outerHTML"
+    />
+  </td>
+  <td>
+    <input
+      name="value"
+      value="{{ item.model or '' }}"
+      hx-put="{{ url_for('api_items_update', item_id=item.id) }}"
+      hx-vals='{"field":"model"}'
+      hx-trigger="change"
+      hx-target="#item-{{ item.id }}"
+      hx-swap="outerHTML"
+    />
+  </td>
+  <td class="mono">
+    <input
+      name="value"
+      value="{{ item.serial_number or '' }}"
+      hx-put="{{ url_for('api_items_update', item_id=item.id) }}"
+      hx-vals='{"field":"serial_number"}'
+      hx-trigger="change"
+      hx-target="#item-{{ item.id }}"
+      hx-swap="outerHTML"
+    />
+  </td>
+  <td>
+    <input
+      name="value"
+      value="{{ item.location or '' }}"
+      hx-put="{{ url_for('api_items_update', item_id=item.id) }}"
+      hx-vals='{"field":"location"}'
+      hx-trigger="change"
+      hx-target="#item-{{ item.id }}"
+      hx-swap="outerHTML"
+    />
+  </td>
+  <td>
+    <select
+      name="value"
+      hx-put="{{ url_for('api_items_update', item_id=item.id) }}"
+      hx-vals='{"field":"status"}'
+      hx-trigger="change"
+      hx-target="#item-{{ item.id }}"
+      hx-swap="outerHTML"
+    >
+      <option value="active" {% if item.status=='active' %}selected{% endif %}>active</option>
+      <option value="retired" {% if item.status=='retired' %}selected{% endif %}>retired</option>
+    </select>
+  </td>
+  <td>
+    <input
+      name="value"
+      value="{{ item.quantity_on_hand }}"
+      type="number"
+      min="0"
+      hx-put="{{ url_for('api_items_update', item_id=item.id) }}"
+      hx-vals='{"field":"quantity_on_hand"}'
+      hx-trigger="change"
+      hx-target="#item-{{ item.id }}"
+      hx-swap="outerHTML"
+    />
+  </td>
+  <td>
+    <input
+      name="value"
+      value="{{ item.min_stock }}"
+      type="number"
+      min="0"
+      hx-put="{{ url_for('api_items_update', item_id=item.id) }}"
+      hx-vals='{"field":"min_stock"}'
+      hx-trigger="change"
+      hx-target="#item-{{ item.id }}"
+      hx-swap="outerHTML"
+    />
+  </td>
+  <td>
+    <textarea
+      name="value"
+      hx-put="{{ url_for('api_items_update', item_id=item.id) }}"
+      hx-vals='{"field":"notes"}'
+      hx-trigger="change"
+      hx-target="#item-{{ item.id }}"
+      hx-swap="outerHTML"
+    >{{ item.notes or '' }}</textarea>
+  </td>
+  <td>
+    <div class="d-flex gap-2 flex-wrap">
+      <form
+        class="d-flex gap-2 align-items-center"
+        hx-post="{{ url_for('api_checkout') }}"
+        hx-target="#item-{{ item.id }}"
+        hx-swap="outerHTML"
+      >
+        <input type="hidden" name="item_id" value="{{ item.id }}" />
+        <select class="form-select form-select-sm" name="person_id" style="min-width: 11rem" required>
+          <option value="">Checkout to…</option>
+          {% for p in people %}
+            <option value="{{ p.id }}">{{ p.full_name }}</option>
+          {% endfor %}
+        </select>
+        <input class="form-control form-control-sm" type="number" name="qty" min="1" value="1" style="width: 5rem" />
+        <input class="form-control form-control-sm" name="note" placeholder="Note" style="min-width: 10rem" />
+        <button class="btn btn-sm btn-outline-primary">Checkout</button>
+      </form>
+
+      <form
+        class="d-flex gap-2 align-items-center"
+        hx-post="{{ url_for('api_return') }}"
+        hx-target="#item-{{ item.id }}"
+        hx-swap="outerHTML"
+      >
+        <input type="hidden" name="item_id" value="{{ item.id }}" />
+        <select class="form-select form-select-sm" name="person_id" style="min-width: 11rem" required>
+          <option value="">Return from…</option>
+          {% for p in people %}
+            <option value="{{ p.id }}">{{ p.full_name }}</option>
+          {% endfor %}
+        </select>
+        <input class="form-control form-control-sm" type="number" name="qty" min="1" value="1" style="width: 5rem" />
+        <input class="form-control form-control-sm" name="note" placeholder="Note" style="min-width: 10rem" />
+        <button class="btn btn-sm btn-outline-success">Return</button>
+      </form>
+      <form
+        class="d-flex gap-2 align-items-center"
+        hx-post="{{ url_for('api_adjust') }}"
+        hx-target="#item-{{ item.id }}"
+        hx-swap="outerHTML"
+      >
+        <input type="hidden" name="item_id" value="{{ item.id }}" />
+        <input class="form-control form-control-sm" type="number" name="qty" value="0" style="width: 5rem" />
+        <input class="form-control form-control-sm" name="reason" placeholder="Reason" style="min-width: 8rem" />
+        <input class="form-control form-control-sm" name="note" placeholder="Note" style="min-width: 10rem" />
+        <button class="btn btn-sm btn-outline-warning">Adjust</button>
+      </form>
+    </div>
+  </td>
+  <td class="text-end">
+    <button
+      class="btn btn-sm btn-outline-danger"
+      hx-delete="{{ url_for('api_items_delete', item_id=item.id) }}"
+      hx-target="#item-{{ item.id }}"
+      hx-swap="outerHTML"
+      hx-confirm="Delete this item?"
+    >
+      Delete
+    </button>
+  </td>
+</tr>
+
